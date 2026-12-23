@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storage Section: a music video in COBOL</title>
+<meta name="description" content="A rap about COBOL data storage, and a video for it that COBOL draws on your GPU as it plays. Edit the COBOL and the video changes.">
+<meta property="og:title" content="Storage Section: a music video in COBOL">
+<meta property="og:description" content="COBOL draws every dot on your GPU while the song plays. Edit the COBOL and the video changes.">
+<meta property="og:image" content="https://cobolverse.github.io/storage-section/card.jpg">
+<meta property="og:type" content="video.other">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%231a1218'/><circle cx='16' cy='16' r='7' fill='%23f8b80d'/><path d='M9 16a7 7 0 0 1 14 0z' fill='%23006b9e'/><circle cx='16' cy='16' r='1.5' fill='%23f5edd6'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="stage" aria-label="The video">
+    <canvas id="screen" role="img" aria-label="The picture the COBOL is drawing"></canvas>
+    <div id="poster">
+      <div class="sleeve">
+        <h1>A music video in COBOL</h1>
+        <p>Your graphics card runs the COBOL next to this picture, once for every pixel of every frame. Change the code while the song plays and the video changes with it.</p>
+        <button id="start" type="button">Play the video</button>
+      </div>
+    </div>
+    <p id="sorry" hidden></p>
+  </section>
+
+  <section id="deck" aria-label="Player">
+    <div id="line" role="slider" tabindex="0" aria-label="Place in the song" aria-valuemin="0"><div id="cuts"></div><i id="needle"></i></div>
+    <button id="play" type="button" aria-label="Play" aria-keyshortcuts="Space"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M6 3l15 9-15 9z"/></svg></button>
+    <output id="time">0:00</output>
+    <button id="mute" type="button" aria-pressed="false">Mute</button>
+    <button id="full" type="button">Full screen</button>
+    <button id="code-toggle" type="button" aria-pressed="true">Code</button>
+    <div id="dials"></div>
+  </section>
+
+  <section id="code" aria-label="The COBOL">
+    <div id="tabs" role="tablist" aria-label="Programs"></div>
+    <div id="about"><p id="what"></p>
+      <label><input type="checkbox" id="follow" checked> Follow the video</label></div>
+    <div id="src"></div>
+    <p id="said" role="status"></p>
+    <div id="tools">
+      <button id="undo" type="button" disabled>Undo my changes here</button>
+      <button id="cancel" type="button" title="Put WORKING-STORAGE back to its VALUEs, as CANCEL does">CANCEL the program</button>
+      <button id="share" type="button">Copy a link to my version</button>
+      <button id="tap" type="button" hidden aria-pressed="false">Time the words by tapping</button>
+    </div>
+    <footer>Song by iladin, made with Suno. Drawn by <a href="https://cobolverse.github.io/cobgl/">cobgl</a>. <a href="https://github.com/cobolverse/storage-section">Source</a>. Part of <a href="https://cobolverse.github.io/">cobolverse</a>.</footer>
+  </section>
+</main>
+<audio id="song" src="storage-section.mp3" preload="auto"></audio>
+<script type="module" src="app.js"></script>
+</body>
+</html>
