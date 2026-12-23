@@ -1,0 +1,62 @@
+# Checks the video and puts it on https://cobolverse.github.io/storage-section/.
+# Pull requests build and check it; main also deploys it.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: GnuCOBOL agrees with cobgl
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gnucobol3
+          node test/compare.mjs
+      - name: Build the site
+        run: python3 site/build.py --out _site
+      - name: Play, edit and share it in Chrome
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1
+          node site/check.mjs _site
+        env:
+          SHOTS: shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shots
+          path: shots
+          if-no-files-found: ignore
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
