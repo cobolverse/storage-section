@@ -28,7 +28,7 @@ const browser = await chromium.launch({ ...options, args: ["--use-gl=angle", "--
 if (SHOTS) await mkdir(SHOTS, { recursive: true });
 
 async function visit(name, viewport, steps, at = url) {
-  const context = await browser.newContext({ viewport }), page = await context.newPage(), problems = [];
+  const context = await browser.newContext({ viewport, permissions: ["clipboard-read", "clipboard-write"] }), page = await context.newPage(), problems = [];
   page.on("pageerror", (e) => problems.push(`script error: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
   page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
@@ -111,8 +111,8 @@ const results = await Promise.all([
     assert.notEqual(await area.inputValue(), deck);
     await page.locator("#tap").click();
     await page.locator("#share").click();
-    await page.waitForFunction(() => /link/.test(document.querySelector("#said").textContent));
-    shared = await page.evaluate(async () => location.hash || new URL(await navigator.clipboard.readText()).hash).catch(() => "");
+    await page.waitForFunction(() => /^(Copied|The link is)/.test(document.querySelector("#said").textContent));
+    shared = await page.evaluate(async () => location.hash || new URL(await navigator.clipboard.readText()).hash);
   }),
   visit("phone", { width: 390, height: 844 }, async (page) => {
     await page.evaluate(() => video.seek(80));
