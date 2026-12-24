@@ -5,6 +5,7 @@ import { editor } from "./editor.js";
 import { PROGRAMS } from "./programs.js";
 import { cpuProgram } from "./cpu.js";
 import { readCut, writeCut } from "./cut.js";
+import { createPace } from "./pace.js";
 
 const $ = (s) => document.querySelector(s);
 const song = $("#song"), still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -78,7 +79,7 @@ function words(bar) {
   return { "SUNG-TOP": all.slice(0, 30), "SUNG-BOTTOM": all.slice(30, 60), "SUNG-AGE": L.SUNG_AGE, "TOP-SIZE": L.TOP_SIZE, "BOTTOM-SIZE": L.BOTTOM_SIZE };
 }
 
-let ear = null, scene = "", colours = "", quality = 1, slow = 0, before = 0, last = null;
+let ear = null, scene = "", colours = "", quality = 1, before = 0, last = null;
 const quiet = { BASS: 0, TREBLE: 0, SPECTRUM: new Float32Array(64) };
 function fit() {
   const box = $("#screen"), ratio = Math.min(devicePixelRatio || 1, 2);
@@ -113,13 +114,11 @@ function draw(now) {
   }
 }
 let failing = "";
+const pace = createPace();
 function frame(now) {
   requestAnimationFrame(frame);
-  const took = now - before;
+  quality = pace(now - before, !song.paused);
   before = now;
-  // Can't keep up? Print on a smaller sheet.
-  if (!song.paused && took > 34 && took < 500) slow++; else slow = Math.max(0, slow - 0.5);
-  if (slow > 20 && quality > 0.4) { quality *= 0.8; slow = 0; }
   try { draw(now); failing = ""; }
   catch (e) { if (failing !== e.message) { failing = e.message; say(e.message, true); } }
 }

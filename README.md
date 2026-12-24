@@ -38,6 +38,7 @@ number and the last version that worked keeps playing.
 ```sh
 python3 site/build.py --out _site && python3 -m http.server -d _site   # see it
 node test/compare.mjs                                                  # needs GnuCOBOL 3
+node test/pace.mjs                                                     # a slow screen is not a slow card
 npm install --no-save playwright-core@1 && node site/check.mjs _site   # needs Chrome
 ```
 
